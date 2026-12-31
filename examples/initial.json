@@ -1,0 +1,227 @@
+{
+  "version": 2,
+  "title": "Order service · Development",
+  "seq": 16,
+  "rev": 0,
+  "log": [],
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Storefront",
+      "kind": "Web",
+      "status": "Recorded",
+      "note": "",
+      "meta": {
+        "zone": "Client",
+        "role": "Browse products and place orders",
+        "source": "Sample design §1",
+        "vpc": "Store",
+        "subnet": "Web",
+        "placement": "Fictional development network"
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Orders API",
+      "kind": "Service",
+      "status": "Recorded",
+      "note": "",
+      "meta": {
+        "zone": "Orders",
+        "role": "Check orders and inventory",
+        "source": "Sample design §1",
+        "vpc": "Store",
+        "subnet": "Services",
+        "placement": "Fictional development network"
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Orders DB",
+      "kind": "DB",
+      "status": "Recorded",
+      "note": "",
+      "meta": {
+        "zone": "Storage",
+        "role": "Store order history",
+        "source": "Sample design §1",
+        "vpc": "Store",
+        "subnet": "Storage",
+        "placement": "Fictional development network"
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Order queue",
+      "kind": "Queue",
+      "status": "Recorded",
+      "note": "",
+      "meta": {
+        "zone": "Events",
+        "role": "Deliver shipment events",
+        "source": "Sample design §1",
+        "vpc": "Store",
+        "subnet": "Events",
+        "placement": "Fictional development network"
+      }
+    },
+    {
+      "id": "n5",
+      "name": "Shipping worker",
+      "kind": "Job",
+      "status": "Recorded",
+      "note": "",
+      "meta": {
+        "zone": "Events",
+        "role": "Process shipping requests",
+        "source": "Sample design §1",
+        "vpc": "Store",
+        "subnet": "Events",
+        "placement": "Fictional development network"
+      }
+    },
+    {
+      "id": "n6",
+      "name": "Support agent",
+      "kind": "Service",
+      "status": "Recorded",
+      "note": "",
+      "meta": {
+        "zone": "Support",
+        "role": "Explain order status",
+        "source": "Sample design §1",
+        "vpc": "Store",
+        "subnet": "Web",
+        "placement": "Fictional development network"
+      }
+    },
+    {
+      "id": "n7",
+      "name": "Auth service",
+      "kind": "Service",
+      "status": "Recorded",
+      "note": "",
+      "meta": {
+        "zone": "Authorization",
+        "role": "Verify access",
+        "source": "Sample design §1",
+        "vpc": "Store",
+        "subnet": "Services",
+        "placement": "Fictional development network"
+      }
+    },
+    {
+      "id": "n8",
+      "name": "Stock API",
+      "kind": "Service",
+      "status": "Recorded",
+      "note": "",
+      "meta": {
+        "zone": "Orders",
+        "role": "Look up stock",
+        "source": "Sample design §1",
+        "vpc": "Store",
+        "subnet": "Services",
+        "placement": "Fictional development network"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e9",
+      "a": "n1",
+      "b": "n2",
+      "kind": "Call",
+      "meta": {
+        "flow": "Checkout",
+        "payload": "Items and quantities",
+        "state": "Recorded",
+        "source": "Sample design §2"
+      }
+    },
+    {
+      "id": "e10",
+      "a": "n2",
+      "b": "n3",
+      "kind": "Write",
+      "meta": {
+        "flow": "Order storage",
+        "payload": "Order details",
+        "state": "Recorded",
+        "source": "Sample design §2"
+      }
+    },
+    {
+      "id": "e11",
+      "a": "n2",
+      "b": "n4",
+      "kind": "Publish",
+      "meta": {
+        "flow": "Fulfillment",
+        "payload": "Shipment event",
+        "state": "Recorded",
+        "source": "Sample design §2"
+      }
+    },
+    {
+      "id": "e12",
+      "a": "n4",
+      "b": "n5",
+      "kind": "Deliver",
+      "meta": {
+        "flow": "Fulfillment",
+        "payload": "Shipping request",
+        "state": "Recorded",
+        "source": "Sample design §2"
+      }
+    },
+    {
+      "id": "e13",
+      "a": "n1",
+      "b": "n6",
+      "kind": "Call",
+      "meta": {
+        "flow": "Agent chat",
+        "payload": "Order inquiry",
+        "state": "Recorded",
+        "source": "Sample design §2"
+      }
+    },
+    {
+      "id": "e14",
+      "a": "n6",
+      "b": "n2",
+      "kind": "Read",
+      "meta": {
+        "flow": "Agent chat",
+        "payload": "Order status",
+        "state": "Recorded",
+        "source": "Sample design §2"
+      }
+    },
+    {
+      "id": "e15",
+      "a": "n2",
+      "b": "n7",
+      "kind": "Call",
+      "meta": {
+        "flow": "Authorization",
+        "payload": "Permissions",
+        "state": "Recorded",
+        "source": "Sample design §2"
+      }
+    },
+    {
+      "id": "e16",
+      "a": "n2",
+      "b": "n8",
+      "kind": "Read",
+      "meta": {
+        "flow": "Inventory data",
+        "payload": "Stock levels",
+        "state": "Recorded",
+        "source": "Sample design §2"
+      }
+    }
+  ]
+}

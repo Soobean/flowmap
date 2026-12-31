@@ -1,0 +1,58 @@
+{
+  "rev": 1,
+  "seq": 16,
+  "remove": [
+    "e16"
+  ],
+  "add": [
+    {
+      "id": "n17",
+      "name": "Stock cache",
+      "kind": "Cache",
+      "status": "Planned",
+      "note": "",
+      "meta": {
+        "zone": "Storage",
+        "role": "Reduce repeated stock lookups",
+        "source": "Sample decision §3",
+        "vpc": "Store",
+        "subnet": "Storage",
+        "placement": "Fictional development network"
+      }
+    },
+    {
+      "id": "e18",
+      "a": "n2",
+      "b": "n17",
+      "kind": "Read",
+      "meta": {
+        "flow": "Inventory data",
+        "payload": "Stock levels",
+        "state": "Planned",
+        "source": "Sample decision §3",
+        "reason": "Reduce repeated stock lookups",
+        "check": "Choose a cache expiration time.",
+        "before": "Orders API → Stock API",
+        "after": "Orders API → Stock cache → Stock API"
+      }
+    },
+    {
+      "id": "e19",
+      "a": "n17",
+      "b": "n8",
+      "kind": "Read",
+      "meta": {
+        "flow": "Inventory data",
+        "payload": "Stock on cache miss",
+        "state": "Planned",
+        "source": "Sample decision §3",
+        "reason": "Reduce repeated stock lookups"
+      }
+    }
+  ],
+  "update": {
+    "n8": {
+      "note": "Call the stock API only on a cache miss."
+    }
+  }
+}

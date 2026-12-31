@@ -1,0 +1,59 @@
+{
+  "zone": "Store \u00b7 Development VPC",
+  "tone": "vpc",
+  "dir": "col",
+  "items": [
+    {
+      "dir": "row",
+      "items": [
+        {
+          "zone": "Web",
+          "tone": "subnet",
+          "rows": [
+            [
+              "n1",
+              "n6"
+            ]
+          ]
+        },
+        {
+          "zone": "Services",
+          "tone": "subnet",
+          "rows": [
+            [
+              "n2",
+              "n7",
+              "n8"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "dir": "row",
+      "items": [
+        {
+          "zone": "Events",
+          "tone": "subnet",
+          "rows": [
+            [
+              "n5",
+              "n4"
+            ]
+          ]
+        },
+        {
+          "zone": "Storage",
+          "tone": "subnet",
+          "rows": [
+            [
+              "n3",
+              null,
+              null
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

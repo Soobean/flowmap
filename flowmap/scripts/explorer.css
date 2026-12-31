@@ -1,0 +1,41 @@
+main{max-width:1800px;padding:16px 24px 48px}h1{font-size:21px;letter-spacing:-.6px}.meta{font-size:13px;margin:2px 0 12px}
+.map{margin:0;padding:0;overflow:hidden;--accent:#135ba7;--soft:#edf5ff;--add:#07805d;--del:#c23d54;--edit:#b55d05}
+@media(prefers-color-scheme:dark){.map{--accent:#99c5ff;--soft:#24354a;--add:#43d3aa;--del:#ff8c9d;--edit:#ffbf76}}
+nav,.picks,.tools,.row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+nav,.picks{padding:9px 15px;border-bottom:1px solid var(--line)}
+button,select{font:inherit;color:var(--ink);background:var(--card);padding:6px 12px;border:1px solid transparent;border-radius:7px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:var(--accent);background:var(--soft)}
+button[aria-pressed=true]{font-weight:700}select{margin-left:auto;border-color:var(--line);font-size:13px}
+.picks button{font-size:12px;padding:4px 10px;border-radius:20px;border-color:var(--line)}
+.picks i,i.dot{background:var(--done);display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 322px;height:clamp(530px,calc(100dvh - 248px),1020px)}
+#canvas{position:relative;background:radial-gradient(var(--line) .8px,transparent .9px) 0 0/18px 18px;overflow:hidden;cursor:grab;touch-action:none;user-select:none}
+#scene{margin:0;width:100%;height:100%}#scene .nm{font-size:13px}#scene .ft{font-size:13px}
+#scene .e{stroke-width:2.6;pointer-events:none}.bridge{stroke:var(--card);fill:none;stroke-width:7;pointer-events:none}
+#scene .plan{stroke-dasharray:8 5}#scene .review{stroke-dasharray:2 5;stroke-linecap:round}
+#scene .muted{opacity:.1;pointer-events:none}#scene .hit.muted,.bridge.muted{opacity:0}
+#scene .faint{opacity:.16}#scene .e.focus{stroke-width:4}
+#scene .q.focus>rect,#scene .q:focus-visible>rect{stroke:var(--accent);stroke-width:3;fill:var(--soft)}
+#scene .e.add,#scene .q.add>rect{stroke:var(--add)!important;stroke-width:4}
+#scene .e.edit,#scene .q.edit>rect{stroke:var(--edit)!important;stroke-width:4}
+#scene .e[data-stage=blocked]{stroke:var(--del)!important;stroke-dasharray:3 3}
+.tools{position:absolute;left:12px;bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:3px;box-shadow:0 2px 8px #142c4810;font-size:12px}
+.tools button{padding:4px 8px}output{min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
+aside{border-left:1px solid var(--line);overflow:auto;padding:18px;overflow-wrap:anywhere}
+aside h3{font-size:18px;margin:0 0 6px;letter-spacing:-.4px}aside h4{font-size:13px;margin:17px 0 6px;color:var(--sub)}
+aside p{margin:6px 0 10px;font-size:13px}aside small{display:block;color:var(--sub);font-size:12px;margin-top:3px}
+aside .entry{display:block;text-align:left;width:100%;padding:9px 4px;border-top:1px solid var(--line);border-radius:0;font-size:13px}
+aside .entry strong{display:block;font-weight:600}.row{justify-content:space-between}.row button{padding:4px 6px;font-size:12px}
+.add{color:var(--add)}.edit{color:var(--edit)}.del{color:var(--del)}aside .tag{background:var(--soft);color:var(--accent);padding:3px 7px;border-radius:4px;font-size:12px}
+@media(max-width:920px){main{padding:12px}.workspace{display:block;height:auto}#canvas{height:60dvh;min-height:360px}aside{border:0;border-top:1px solid var(--line);max-height:45dvh}nav,.picks{padding:6px}nav button{font-size:13px;padding:5px 8px}}
+@media print{.tools,nav,.picks,aside{display:none}.workspace{display:block;height:800px}#canvas{height:100%}}
+.tag.reviewing{color:var(--edit);background:color-mix(in srgb,var(--edit) 10%,var(--card))}
+.tag.recorded{background:var(--bg);color:var(--sub)}
+.tag.deployed,.tag.observed{color:var(--add);background:color-mix(in srgb,var(--add) 10%,var(--card))}
+.tag.blocked{color:var(--del);background:color-mix(in srgb,var(--del) 10%,var(--card))}
+.tag.building{border:1px solid var(--accent)}
+#scene .e[data-stage=observed]{stroke:var(--add)!important}
+#scene .e[data-stage=building]{stroke-dasharray:10 4 2 4}
+#scene .hit:focus-visible{stroke:var(--accent);opacity:.4}
+#scene .q.muted *{pointer-events:none}
+button:disabled{cursor:default;opacity:.5}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Flowmap"
+  short_description: "Create and revise interactive architecture maps"
+  default_prompt: "$flowmap Trace this project's request paths and build an architecture map with sources."
