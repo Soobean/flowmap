@@ -21,7 +21,7 @@ The installer uses `~/.config/herdr-app/mods/flowmap/` by default. For a custom 
 - **Components** groups resources by zone.
 - **Open map** opens the matching HTML in your default browser. Only open files from a trusted source.
 
-The panel watches one folder for `<name>-v<number>.json` files. To switch folders, move the installed module out of the mods directory and run the installer with the new path. To uninstall, leave the module outside that directory. The original maps stay in place.
+The panel watches one folder for `<name>-v<number>.json` files. To upgrade or switch folders, run the installer with `--maps` and `--update`. The old panel is backed up outside the mods directory. To uninstall, move the installed module outside the mods directory. The original maps stay in place.
 
 ## License
 

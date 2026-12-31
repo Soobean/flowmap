@@ -15,7 +15,7 @@ Use the current request and any provided arguments as the task. With no argument
 ## Project scope
 
 Use the selected project root, independently of the skill location. If no map exists, choose a descriptive filename prefix including the environment when known. For a project analysis, start with the supplied project documentation, manifests, entry points and relevant call sites. Record concrete source aliases or relative paths in meta.source. Do not invent connections, infer deployment from code, or copy credentials. Label fictional examples explicitly and never use them as defaults.
-Use the same meta.flow for a business flow across revisions. The Explorer filters match keywords such as Agent, Agent chat, Inventory data, Data, authorization, storage and auth. Unclassified flows remain accessible by name. Place optional manual boundary layouts alongside the map as <prefix>-vN.layout.json. Only the latest map can fall back to <prefix>.layout.json. Do not apply a newer layout to an older snapshot.
+Use the same meta.flow for a business flow across revisions. The Explorer filters match keywords such as Agent, Agent chat, Inventory data, Data, authorization, storage and auth. Unclassified flows remain accessible by name. Place optional manual boundary layouts alongside the map as <prefix>-vN.layout.json. Only the latest map can fall back to <prefix>.layout.json. Do not apply a newer layout to an older snapshot. Use the recorded vpc and subnet as boundary labels, or set explicit vpc and subnet fields on the corresponding layout frames when display labels differ. Conflicting placement hints are ignored.
 The detailed view contains the saved revision and its predecessor when supplied. To load a different JSON or watch a folder, use 3D view & live updates. After switching data, open the matching HTML to inspect its detailed view.
 
 ## Interpret changes in the conversation
@@ -50,7 +50,7 @@ Flowmap v2 is UTF-8 JSON. An empty map is
 ```json
 {"version":2,"title":"Project","seq":0,"rev":0,"nodes":[],"edges":[],"log":[]}
 ```
-A node is `{"id":"n1","name":"Search API","kind":"Service","status":"Recorded","note":""}` with optional paired numeric x,y. An edge is `{"id":"e3","a":"n1","b":"n2","kind":"Call"}`. Use short kinds such as Read, Send, Call, Runs, References, Policy or Membership. Increment seq before allocating any node or edge. Never recycle IDs. Keep names unique and at most 50 characters. The map format supports 90 nodes and 240 edges. Split larger maps by user-selected business flow without claiming full coverage.
+A node is `{"id":"n1","name":"Search API","kind":"Service","status":"Recorded","note":""}` with optional paired numeric x,y. An edge is `{"id":"e3","a":"n1","b":"n2","kind":"Call"}`. Use short kinds such as Read, Send, Call, Runs, References, Policy or Membership. Increment seq before allocating any node or edge. Never recycle IDs. Keep names unique and at most 50 characters. Node status and connection state each allow up to 26 UTF-16 units. The map format supports 90 nodes and 240 edges. Split larger maps by user-selected business flow without claiming full coverage.
 
 ## Generate and check
 

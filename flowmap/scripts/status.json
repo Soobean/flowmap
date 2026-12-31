@@ -1,0 +1,8 @@
+{
+  "reviewing": ["Review", "Unknown", "Deferred", "Withdrawn", "Undecided", "Pending", "검토", "미확인", "보류", "철회", "협의", "미정"],
+  "building": ["In development", "In progress", "개발 중", "구현 중"],
+  "planned": ["Approved", "Planned", "Proposed", "예정", "설계", "결정"],
+  "blocked": ["Outage", "Blocked", "장애", "차단"],
+  "observed": ["Verified", "Observed", "통신 확인", "관측"],
+  "deployed": ["Deployed", "Deployment confirmed", "배포 완료", "배포 확인"]
+}

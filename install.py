@@ -2,6 +2,7 @@
 
 import argparse
 import shutil
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -9,7 +10,7 @@ START = "<!-- flowmap:begin -->"
 END = "<!-- flowmap:end -->"
 
 
-def install(project, target, rules):
+def install(project, target, rules, update=False):
     project = project.expanduser().resolve(strict=True)
     if not project.is_dir():
         raise ValueError("Choose a project directory.")
@@ -27,6 +28,8 @@ def install(project, target, rules):
                 f"Cannot install through a link or outside the project. {dest}"
             )
         if dest.exists():
+            if not dest.is_dir():
+                raise ValueError(f"Expected a directory at {dest}")
 
             def files(root):
                 return {
@@ -38,9 +41,11 @@ def install(project, target, rules):
                 }
 
             if files(dest) != files(HERE / "flowmap"):
-                raise ValueError(
-                    f"Existing skill differs. Back it up and move it before installing. {dest}"
-                )
+                if not update:
+                    raise ValueError(
+                        f"Existing skill differs. Use --update to back it up and replace it. {dest}"
+                    )
+                jobs.append(dest)
         else:
             jobs.append(dest)
         if rules:
@@ -72,11 +77,32 @@ def install(project, target, rules):
                 )
             )
     for dest in jobs:
-        shutil.copytree(
-            HERE / "flowmap",
-            dest,
-            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".ruff_cache"),
-        )
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        root = dest.parent.parent
+        with tempfile.TemporaryDirectory(dir=root) as tmp:
+            staged = Path(tmp) / "flowmap"
+            shutil.copytree(
+                HERE / "flowmap",
+                staged,
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".ruff_cache"),
+            )
+            backup = None
+            if dest.exists():
+                if not update or dest.is_symlink():
+                    raise ValueError(f"Refusing to replace {dest}")
+                backup = (
+                    Path(tempfile.mkdtemp(prefix="flowmap-backup-", dir=root))
+                    / "flowmap"
+                )
+                dest.rename(backup)
+            try:
+                staged.rename(dest)
+            except OSError:
+                if backup:
+                    backup.rename(dest)
+                raise
+            if backup:
+                print("Backup", backup)
         print("Installed", dest)
     for path, block in edits:
         with path.open("ab") as stream:
@@ -95,8 +121,13 @@ if __name__ == "__main__":
         action="store_true",
         help="Append architecture notices to the selected tools' project instructions",
     )
+    ap.add_argument(
+        "--update",
+        action="store_true",
+        help="Back up and replace a different installed skill",
+    )
     args = ap.parse_args()
     try:
-        install(args.project, args.target, args.rules)
+        install(args.project, args.target, args.rules, args.update)
     except (OSError, ValueError) as e:
         ap.error(str(e))

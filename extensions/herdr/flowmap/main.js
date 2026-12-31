@@ -30,7 +30,12 @@ const dir = () => __MAP_DIR__;
 const FILE = /^(.+)-v(\d+)\.json$/;
 const VIEWS = [["flow", "Flows"], ["diff", "Changes"], ["nodes", "Components"]];
 // Edge states that are not in place yet, and node statuses likewise.
-const PENDING = /Planned|Review|Unknown|Deferred|Withdrawn|In development|In progress|Proposed|Approved|예정|검토|보류|미확인|철회|설계|개발 중|구현 중|결정/;
+const stages = Object.entries(__STAGES__);
+function stage(value) {
+  const label = (value || 'Unknown').toLowerCase();
+  return stages.find(([,words]) => words.some(word => label.includes(word.toLowerCase())))?.[0] || 'recorded';
+}
+const isPending = s => ['reviewing','building','planned'].includes(stage(s));
 
 const byId = (g) => Object.fromEntries([...g.nodes, ...g.edges].map((x) => [x.id, x]));
 const num = (id) => Number(id.slice(1));
@@ -121,7 +126,7 @@ export default class FlowmapPanel extends View {
   }
 
   badge(text, t) {
-    const pending = PENDING.test(text);
+    const pending = isPending(text);
     return div().flex_none().px(5).rounded(4).border(1).text_size(11)
       .border_color(pending ? t.accent : t.border).text_color(pending ? t.accent : t.dim).child(text);
   }
@@ -200,7 +205,7 @@ export default class FlowmapPanel extends View {
     const t = theme();
     const g = this.map, names = Object.keys(this.families).sort();
     const html = `${dir()}/${this.family}-v${this.version}.html`;
-    const pending = g ? g.edges.filter((e) => PENDING.test(e.meta?.state || "Unknown")).length : 0;
+    const pending = g ? g.edges.filter((e) => isPending(e.meta?.state || "Unknown")).length : 0;
     return v_flex().id("flowmap").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(13)
       .child(h_flex().h(36).flex_none().px(10).gap(4).items_center().border_b(1).border_color(t.border)
         .children(VIEWS.map(([id, label]) => this.pill(`kf-view-${id}`, label, this.view === id, t,

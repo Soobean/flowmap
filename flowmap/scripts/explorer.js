@@ -6,14 +6,10 @@
   const items = index(g), prior = old ? index(old) : new Map();
   const key = x => x.dataset.id || x.dataset.e;
   const shapes = [...svg.querySelectorAll('[data-id],[data-e]')];
-  function stage(s) {
-    if (/Outage|Blocked/.test(s)) return 'blocked';
-    if (/Verified|Observed/.test(s)) return 'observed';
-    if (/Deployed|Deployment confirmed/.test(s)) return 'deployed';
-    if (/In development|In progress|개발 중|구현 중/.test(s)) return 'building';
-    if (/Review|Unknown|Deferred|Withdrawn|검토|미확인|보류|철회/.test(s)) return 'reviewing';
-    if (/Approved|Planned|Proposed|예정|설계|결정/.test(s)) return 'planned';
-    return 'recorded';
+  const stages = Object.entries(__STAGES__);
+  function stage(value) {
+    const label = (value || 'Unknown').toLowerCase();
+    return stages.find(([,words]) => words.some(word => label.includes(word.toLowerCase())))?.[0] || 'recorded';
   }
   const status = x => x.status || x.meta?.state || 'Unknown';
   const flow = x => x.meta?.flow || 'Unassigned';
@@ -50,7 +46,7 @@
       case 'agent': return /질의|응답|답변 생성|Agent|query|inference|chat/i.test(f);
       case 'data': return /적재|색인|구축|게시|데이터|수집|상품 조회|저장|조회|ETL|ingest|index|data|storage/i.test(f);
       case 'security': return e.kind==='Policy' || /가드레일|준법|인증|권한|마스킹|보안|암호화|auth|security|guardrail/i.test([label(e),m.control,m.payload,f].join(' '));
-      case 'pending': return Boolean(m.check) || /Review|Unknown|Deferred|Pending|Undecided|검토|미확인|보류|협의|미정/.test(status(e));
+      case 'pending': return Boolean(m.check) || stage(status(e)) === 'reviewing';
       case 'diff': return !old || changes.has(e.id);
       default: return true;
     }

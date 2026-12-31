@@ -365,8 +365,13 @@ const limits={vpc:48,subnet:48,scope:20,placement:96,zone:60,role:100,source:160
 function meta(raw){if(raw===undefined)return {};if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error()
  const info={};for(let [k,v] of Object.entries(raw)){if(!Object.hasOwn(limits,k)||typeof v!=='string'||v.length>limits[k])throw Error();info[k]=v}return {meta:info}}
 let laneFilter='',focusId=''
-const deferred=t=>/Planned|Review|Deferred|Unknown|Withdrawn|In development|In progress|Proposed|Approved|예정|검토|보류|미확인|철회|설계|개발 중/.test(t||'')
-const getState=o=>o.meta?.state||o.status||'Unknown'
+const stages = Object.entries({"reviewing": ["Review", "Unknown", "Deferred", "Withdrawn", "Undecided", "Pending", "\uac80\ud1a0", "\ubbf8\ud655\uc778", "\ubcf4\ub958", "\ucca0\ud68c", "\ud611\uc758", "\ubbf8\uc815"], "building": ["In development", "In progress", "\uac1c\ubc1c \uc911", "\uad6c\ud604 \uc911"], "planned": ["Approved", "Planned", "Proposed", "\uc608\uc815", "\uc124\uacc4", "\uacb0\uc815"], "blocked": ["Outage", "Blocked", "\uc7a5\uc560", "\ucc28\ub2e8"], "observed": ["Verified", "Observed", "\ud1b5\uc2e0 \ud655\uc778", "\uad00\uce21"], "deployed": ["Deployed", "Deployment confirmed", "\ubc30\ud3ec \uc644\ub8cc", "\ubc30\ud3ec \ud655\uc778"]});
+function statusStage(value) {
+  const label = (value || 'Unknown').toLowerCase();
+  return stages.find(([,words]) => words.some(word => label.includes(word.toLowerCase())))?.[0] || 'recorded';
+}
+const deferred = s => ['reviewing','building','planned'].includes(statusStage(s))
+const getState = o => (o.id.startsWith('n') ? o.status : o.meta?.state) || 'Unknown'
 const titleFlow=e=>e.meta?.flow||'Business flow'
 function unit(n){
  let m=n.meta||{},s=getState(n)
@@ -471,7 +476,7 @@ function readFile(v){
    const id='n'+(++g.seq),prev=g.nodes.at(-1)
    let note=['reason','control','via','proof','date','question'].map((k,i)=>s[k]?['Role','Controls','Send','Source','Date','Question'][i]+' · '+s[k]:'').filter(Boolean).join('\n')
    if(note.length>2000)throw Error()
-   g.nodes.push({id,name,kind:['Business','Via','Unknown'].includes(s.kind)?s.kind:'Business',status:validText(s.state,10)?s.state:'Unknown',note})
+   g.nodes.push({id,name,kind:['Business','Via','Unknown'].includes(s.kind)?s.kind:'Business',status:validText(s.state,26)?s.state:'Unknown',note})
    if(prev)g.edges.push({id:'e'+(++g.seq),a:prev.id,b:id,kind:'Order'})
   }return g
  }
@@ -486,7 +491,7 @@ function readFile(v){
   if(!fields(n,['id','name','kind','note','status','x','y','meta']))throw Error()
   const {id,name,kind,note,status,x,y}=n;use(id,'n')
   if(n.meta?.scope==='Managed'&&(n.meta.vpc?.trim()||n.meta.subnet?.trim()))throw Error()
-  if(!validText(name,50)||!name.trim()||!validText(kind,15)||!validText(note,2000)||!validText(status,12)||g.nodes.some(m=>norm(m.name)===norm(name)))throw Error()
+  if(!validText(name,50)||!name.trim()||!validText(kind,15)||!validText(note,2000)||!validText(status,26)||g.nodes.some(m=>norm(m.name)===norm(name)))throw Error()
   let t={id,name,kind,note,status,...meta(n.meta)}
   if(x!==undefined||y!==undefined){if(![x,y].every(z=>Number.isFinite(z)&&z>=0&&z<50000))throw Error();Object.assign(t,{x,y})}
   g.nodes.push(t)
@@ -845,7 +850,7 @@ function isoMap(svg,groups,current){
   h+=`<g data-item="${id}" transform="translate(${t.x} ${t.y})" tabindex="0" role="button" aria-label="${esc(n.name)}" style="--ink:${ink}"><title>${esc(n.name+' · '+getState(n))}</title><rect x="-45" y="-73" width="90" height="95" fill="transparent"/>${isoIcon(n,c)}
   <rect class="isoName" x="${-lw/2}" width="${lw}" height="26" rx="7" y="26" fill="${f?'#fff4cf':'#fff'}" stroke="${f?'#c57818':'#bdcfdc'}" stroke-width="1.1"/>
   <text class="isoLabel" text-anchor="middle" y="44" fill="${f?'#904a09':'#17364a'}" font-size="14.5" font-weight="650" ${text.length>15||text.length>9&&/[가-힣]/.test(text)?'textLength="'+(lw-18)+'" lengthAdjust="spacingAndGlyphs"':''}>${esc(text)}</text>`
-  if(f)h+=`<rect x="18" y="-68" rx="7" width="64" height="22" fill="#ab600f"/><text x="43" y="-53" font-size="12" text-anchor="middle" fill="#fff">${getState(n).includes('Planned')?'Planned':'Unknown'}</text>`
+  if(f)h+=`<rect x="18" y="-68" rx="7" width="64" height="22" fill="#ab600f"/><text x="43" y="-53" font-size="12" text-anchor="middle" fill="#fff">${({planned:'Planned',building:'Building',reviewing:'Review'})[statusStage(getState(n))]}</text>`
   h+='</g>'
  }
  if(!Object.keys(pos).length)h+='<text x="550" y="100" fill="#334b5b" text-anchor="middle" font-size="19">No resources to display.</text>'
@@ -1259,14 +1264,10 @@ button:disabled{cursor:default;opacity:.5}
   const items = index(g), prior = old ? index(old) : new Map();
   const key = x =&gt; x.dataset.id || x.dataset.e;
   const shapes = [...svg.querySelectorAll(&#x27;[data-id],[data-e]&#x27;)];
-  function stage(s) {
-    if (/Outage|Blocked/.test(s)) return &#x27;blocked&#x27;;
-    if (/Verified|Observed/.test(s)) return &#x27;observed&#x27;;
-    if (/Deployed|Deployment confirmed/.test(s)) return &#x27;deployed&#x27;;
-    if (/In development|In progress|개발 중|구현 중/.test(s)) return &#x27;building&#x27;;
-    if (/Review|Unknown|Deferred|Withdrawn|검토|미확인|보류|철회/.test(s)) return &#x27;reviewing&#x27;;
-    if (/Approved|Planned|Proposed|예정|설계|결정/.test(s)) return &#x27;planned&#x27;;
-    return &#x27;recorded&#x27;;
+  const stages = Object.entries({&quot;reviewing&quot;: [&quot;Review&quot;, &quot;Unknown&quot;, &quot;Deferred&quot;, &quot;Withdrawn&quot;, &quot;Undecided&quot;, &quot;Pending&quot;, &quot;\uac80\ud1a0&quot;, &quot;\ubbf8\ud655\uc778&quot;, &quot;\ubcf4\ub958&quot;, &quot;\ucca0\ud68c&quot;, &quot;\ud611\uc758&quot;, &quot;\ubbf8\uc815&quot;], &quot;building&quot;: [&quot;In development&quot;, &quot;In progress&quot;, &quot;\uac1c\ubc1c \uc911&quot;, &quot;\uad6c\ud604 \uc911&quot;], &quot;planned&quot;: [&quot;Approved&quot;, &quot;Planned&quot;, &quot;Proposed&quot;, &quot;\uc608\uc815&quot;, &quot;\uc124\uacc4&quot;, &quot;\uacb0\uc815&quot;], &quot;blocked&quot;: [&quot;Outage&quot;, &quot;Blocked&quot;, &quot;\uc7a5\uc560&quot;, &quot;\ucc28\ub2e8&quot;], &quot;observed&quot;: [&quot;Verified&quot;, &quot;Observed&quot;, &quot;\ud1b5\uc2e0 \ud655\uc778&quot;, &quot;\uad00\uce21&quot;], &quot;deployed&quot;: [&quot;Deployed&quot;, &quot;Deployment confirmed&quot;, &quot;\ubc30\ud3ec \uc644\ub8cc&quot;, &quot;\ubc30\ud3ec \ud655\uc778&quot;]});
+  function stage(value) {
+    const label = (value || &#x27;Unknown&#x27;).toLowerCase();
+    return stages.find(([,words]) =&gt; words.some(word =&gt; label.includes(word.toLowerCase())))?.[0] || &#x27;recorded&#x27;;
   }
   const status = x =&gt; x.status || x.meta?.state || &#x27;Unknown&#x27;;
   const flow = x =&gt; x.meta?.flow || &#x27;Unassigned&#x27;;
@@ -1303,7 +1304,7 @@ button:disabled{cursor:default;opacity:.5}
       case &#x27;agent&#x27;: return /질의|응답|답변 생성|Agent|query|inference|chat/i.test(f);
       case &#x27;data&#x27;: return /적재|색인|구축|게시|데이터|수집|상품 조회|저장|조회|ETL|ingest|index|data|storage/i.test(f);
       case &#x27;security&#x27;: return e.kind===&#x27;Policy&#x27; || /가드레일|준법|인증|권한|마스킹|보안|암호화|auth|security|guardrail/i.test([label(e),m.control,m.payload,f].join(&#x27; &#x27;));
-      case &#x27;pending&#x27;: return Boolean(m.check) || /Review|Unknown|Deferred|Pending|Undecided|검토|미확인|보류|협의|미정/.test(status(e));
+      case &#x27;pending&#x27;: return Boolean(m.check) || stage(status(e)) === &#x27;reviewing&#x27;;
       case &#x27;diff&#x27;: return !old || changes.has(e.id);
       default: return true;
     }

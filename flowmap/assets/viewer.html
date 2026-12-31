@@ -104,8 +104,13 @@ const limits={vpc:48,subnet:48,scope:20,placement:96,zone:60,role:100,source:160
 function meta(raw){if(raw===undefined)return {};if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error()
  const info={};for(let [k,v] of Object.entries(raw)){if(!Object.hasOwn(limits,k)||typeof v!=='string'||v.length>limits[k])throw Error();info[k]=v}return {meta:info}}
 let laneFilter='',focusId=''
-const deferred=t=>/Planned|Review|Deferred|Unknown|Withdrawn|In development|In progress|Proposed|Approved|예정|검토|보류|미확인|철회|설계|개발 중/.test(t||'')
-const getState=o=>o.meta?.state||o.status||'Unknown'
+const stages = Object.entries(__STAGES__);
+function statusStage(value) {
+  const label = (value || 'Unknown').toLowerCase();
+  return stages.find(([,words]) => words.some(word => label.includes(word.toLowerCase())))?.[0] || 'recorded';
+}
+const deferred = s => ['reviewing','building','planned'].includes(statusStage(s))
+const getState = o => (o.id.startsWith('n') ? o.status : o.meta?.state) || 'Unknown'
 const titleFlow=e=>e.meta?.flow||'Business flow'
 function unit(n){
  let m=n.meta||{},s=getState(n)
@@ -210,7 +215,7 @@ function readFile(v){
    const id='n'+(++g.seq),prev=g.nodes.at(-1)
    let note=['reason','control','via','proof','date','question'].map((k,i)=>s[k]?['Role','Controls','Send','Source','Date','Question'][i]+' · '+s[k]:'').filter(Boolean).join('\n')
    if(note.length>2000)throw Error()
-   g.nodes.push({id,name,kind:['Business','Via','Unknown'].includes(s.kind)?s.kind:'Business',status:validText(s.state,10)?s.state:'Unknown',note})
+   g.nodes.push({id,name,kind:['Business','Via','Unknown'].includes(s.kind)?s.kind:'Business',status:validText(s.state,26)?s.state:'Unknown',note})
    if(prev)g.edges.push({id:'e'+(++g.seq),a:prev.id,b:id,kind:'Order'})
   }return g
  }
@@ -225,7 +230,7 @@ function readFile(v){
   if(!fields(n,['id','name','kind','note','status','x','y','meta']))throw Error()
   const {id,name,kind,note,status,x,y}=n;use(id,'n')
   if(n.meta?.scope==='Managed'&&(n.meta.vpc?.trim()||n.meta.subnet?.trim()))throw Error()
-  if(!validText(name,50)||!name.trim()||!validText(kind,15)||!validText(note,2000)||!validText(status,12)||g.nodes.some(m=>norm(m.name)===norm(name)))throw Error()
+  if(!validText(name,50)||!name.trim()||!validText(kind,15)||!validText(note,2000)||!validText(status,26)||g.nodes.some(m=>norm(m.name)===norm(name)))throw Error()
   let t={id,name,kind,note,status,...meta(n.meta)}
   if(x!==undefined||y!==undefined){if(![x,y].every(z=>Number.isFinite(z)&&z>=0&&z<50000))throw Error();Object.assign(t,{x,y})}
   g.nodes.push(t)
@@ -584,7 +589,7 @@ function isoMap(svg,groups,current){
   h+=`<g data-item="${id}" transform="translate(${t.x} ${t.y})" tabindex="0" role="button" aria-label="${esc(n.name)}" style="--ink:${ink}"><title>${esc(n.name+' · '+getState(n))}</title><rect x="-45" y="-73" width="90" height="95" fill="transparent"/>${isoIcon(n,c)}
   <rect class="isoName" x="${-lw/2}" width="${lw}" height="26" rx="7" y="26" fill="${f?'#fff4cf':'#fff'}" stroke="${f?'#c57818':'#bdcfdc'}" stroke-width="1.1"/>
   <text class="isoLabel" text-anchor="middle" y="44" fill="${f?'#904a09':'#17364a'}" font-size="14.5" font-weight="650" ${text.length>15||text.length>9&&/[가-힣]/.test(text)?'textLength="'+(lw-18)+'" lengthAdjust="spacingAndGlyphs"':''}>${esc(text)}</text>`
-  if(f)h+=`<rect x="18" y="-68" rx="7" width="64" height="22" fill="#ab600f"/><text x="43" y="-53" font-size="12" text-anchor="middle" fill="#fff">${getState(n).includes('Planned')?'Planned':'Unknown'}</text>`
+  if(f)h+=`<rect x="18" y="-68" rx="7" width="64" height="22" fill="#ab600f"/><text x="43" y="-53" font-size="12" text-anchor="middle" fill="#fff">${({planned:'Planned',building:'Building',reviewing:'Review'})[statusStage(getState(n))]}</text>`
   h+='</g>'
  }
  if(!Object.keys(pos).length)h+='<text x="550" y="100" fill="#334b5b" text-anchor="middle" font-size="19">No resources to display.</text>'

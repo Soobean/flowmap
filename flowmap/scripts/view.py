@@ -6,31 +6,20 @@ import re
 from pathlib import Path
 
 W, H, GX, GY, PAD = 196, 54, 92, 22, 16
-PENDING = (
-    "Planned",
-    "Review",
-    "Unknown",
-    "Deferred",
-    "Withdrawn",
-    "In development",
-    "In progress",
-    "Proposed",
-    "Approved",
-    "예정",
-    "검토",
-    "보류",
-    "미확인",
-    "철회",
-    "설계",
-    "개발 중",
-)
+STAGES = json.loads(Path(__file__).with_name("status.json").read_text(encoding="utf-8"))
 esc = html.escape
 
 
 def tone(state):
-    if not state or "Review" in state or "검토" in state:
-        return "review"
-    return "plan" if any(k in state for k in PENDING) else "done"
+    label = (state or "Unknown").lower()
+    for stage, words in STAGES.items():
+        if any(word.lower() in label for word in words):
+            if stage == "reviewing":
+                return "review"
+            if stage in ("building", "planned"):
+                return "plan"
+            break
+    return "done"
 
 
 def width(s, px):
@@ -175,19 +164,44 @@ def wrap(s, px, limit):
 
 def plan(g, hint):
     """The tree of frames to draw: the hand-made one when there is one, then a frame per boundary for the rest."""
-    live, seen = {n["id"] for n in g["nodes"]}, set()
+    live = {n["id"]: n.get("meta", {}) for n in g["nodes"]}
+    seen = set()
 
-    def clean(it):
+    stale = False
+
+    def clean(it, boundary):
+        nonlocal stale
+        tone = it.get("tone")
+        if tone in ("vpc", "subnet", "account"):
+            key = "scope" if tone == "account" else tone
+            boundary = {**boundary, key: it.get(key, it.get("zone"))}
         if "rows" not in it:
-            return {**it, "items": [clean(x) for x in it.get("items", [])]}
+            return {**it, "items": [clean(x, boundary) for x in it.get("items", [])]}
         rows = []
         for r in it["rows"]:
-            row = [i if i in live and i not in seen else None for i in r]
-            seen.update(i for i in row if i)
+            row = []
+            for ident in r:
+                if ident not in live or ident in seen:
+                    row.append(None)
+                    continue
+                meta = live[ident]
+                # A layout describes positions. It must not invent or override placement.
+                if any(meta.get(k) != v for k, v in boundary.items()) or any(
+                    meta.get(k) and k not in boundary for k in ("vpc", "subnet")
+                ):
+                    stale = True
+                    row.append(None)
+                    continue
+                seen.add(ident)
+                row.append(ident)
             rows.append(row)
         return {**it, "rows": rows}
 
-    tree = clean(hint) if hint else None
+    tree = clean(hint, {}) if hint else None
+    if stale or not seen:
+        # Rebuild all boundaries together so a moved node cannot create a duplicate VPC.
+        tree = None
+        seen.clear()
 
     def chunk(ids):
         return [ids[k : k + 3] for k in range(0, len(ids), 3)]
@@ -198,7 +212,7 @@ def plan(g, hint):
         if n["id"] in seen:
             continue
         m = n.get("meta", {})
-        top = m.get("scope") or ("Network" if m.get("vpc") else "")
+        top = m.get("scope") or ("Network" if m.get("vpc") or m.get("subnet") else "")
         mid = (
             (m.get("vpc") or m.get("zone") or "Placement unknown")
             if top
@@ -348,7 +362,7 @@ def overall(g, node, flows, hint=None):
     for i, (x, y) in pos.items():
         lines = wrap(node[i]["name"], 12, CW - 24)
         if tone(node[i]["status"]) != "done":
-            lines.append(node[i]["status"])
+            lines.extend(wrap(node[i]["status"], 11, CW - 24))
         label[i] = lines
     wall = [[False] * nx for _ in range(ny)]
     soft = [[0.0] * nx for _ in range(ny)]
@@ -599,7 +613,11 @@ def build_page(g, previous, src):
     }
     folder = Path(__file__).parent
     style = (folder / "explorer.css").read_text(encoding="utf-8")
-    script = (folder / "explorer.js").read_text(encoding="utf-8")
+    script = (
+        (folder / "explorer.js")
+        .read_text(encoding="utf-8")
+        .replace("__STAGES__", json.dumps(STAGES))
+    )
     payload = json.dumps([g, previous], ensure_ascii=False).replace("<", r"\u003c")
     body = []
     for k, (flow, edges) in enumerate(flows.items(), 1):

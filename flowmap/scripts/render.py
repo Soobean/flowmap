@@ -4,7 +4,7 @@ import argparse
 from copy import deepcopy
 import hashlib
 import html
-from view import build_page
+from view import STAGES, build_page
 import json
 import math
 from pathlib import Path
@@ -109,7 +109,7 @@ def validate(obj):
                 )
                 names.add(name)
                 check(
-                    text(item["note"], 2000) and text(item["status"], 12),
+                    text(item["note"], 2000) and text(item["status"], 26),
                     "Bad node text",
                 )
                 for k in ("x", "y"):
@@ -230,7 +230,7 @@ def comparison(before, after):
             parts = [
                 item["name"],
                 item["kind"],
-                meta.get("state") or item["status"],
+                item["status"],
                 meta.get("vpc") or meta.get("scope"),
                 meta.get("subnet"),
             ]
@@ -339,6 +339,7 @@ def main():
     template = (Path(__file__).resolve().parents[1] / "assets/viewer.html").read_text(
         encoding="utf-8"
     )
+    template = template.replace("__STAGES__", json.dumps(STAGES))
     check(template.count("__FLOWMAP_JSON__") == 1, "Bad viewer template")
     delta = comparison(before, after) if args.base else []
     if args.base and g["title"] != base["title"]:
