@@ -22,3 +22,7 @@ The installer uses `~/.config/herdr-app/mods/flowmap/` by default. For a custom 
 - **Open map** opens the matching HTML in your default browser. Only open files from a trusted source.
 
 The panel watches one folder for `<name>-v<number>.json` files. To switch folders, move the installed module out of the mods directory and run the installer with the new path. To uninstall, leave the module outside that directory. The original maps stay in place.
+
+## License
+
+Copyright (c) 2026 Soobean. See the [MIT License](https://github.com/Soobean/flowmap/blob/main/LICENSE).

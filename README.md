@@ -1,8 +1,10 @@
 # Flowmap
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-08776b.svg)](LICENSE)
+
 Turn project files and design notes into an interactive architecture map with **Codex or Claude Code**. Follow a request across services, inspect the source behind a connection, and compare revisions when the design changes.
 
-[Download the offline demo](https://github.com/Soobean/flowmap/releases/download/v1.0.0/Flowmap-1.0.0-Demo.html) · [Get the skill](https://github.com/Soobean/flowmap/releases/download/v1.0.0/Flowmap-1.0.0.zip) · [View all releases](https://github.com/Soobean/flowmap/releases)
+[Download the offline demo](https://github.com/Soobean/flowmap/releases/download/v1.0.1/Flowmap-1.0.1-Demo.html) · [Get the skill](https://github.com/Soobean/flowmap/releases/download/v1.0.1/Flowmap-1.0.1.zip) · [View all releases](https://github.com/Soobean/flowmap/releases)
 
 ![Explorer showing a fictional order service across four subnets. Dashed lines trace a planned stock cache.](docs/explorer.png)
 
@@ -14,7 +16,7 @@ The demo uses fictional data. The HTML works offline without Python, a server, o
 
 ## Install in a project
 
-Use Python 3.9 or later. The installer and renderer use only the standard library. Clone this repository or extract the [skill ZIP](https://github.com/Soobean/flowmap/releases/download/v1.0.0/Flowmap-1.0.0.zip). Run the installer from the directory containing `install.py`. Replace the sample path with your project's root.
+Use Python 3.9 or later. The installer and renderer use only the standard library. Clone this repository or extract the [skill ZIP](https://github.com/Soobean/flowmap/releases/download/v1.0.1/Flowmap-1.0.1.zip). Run the installer from the directory containing `install.py`. Replace the sample path with your project's root.
 
 ```sh
 git clone https://github.com/Soobean/flowmap.git
@@ -75,10 +77,14 @@ Open `demo/orders-dev-v2.html`. The renderer rejects stale patches, invalid refe
 
 ## Optional macOS panel
 
-The [Herdr extension](https://github.com/Soobean/flowmap/tree/main/extensions/herdr) lists the latest maps in a directory and opens the matching HTML. It ships as a separate [download](https://github.com/Soobean/flowmap/releases/download/v1.0.0/Flowmap-Herdr-1.0.0.zip). All map features work without it.
+The [Herdr extension](https://github.com/Soobean/flowmap/tree/main/extensions/herdr) lists the latest maps in a directory and opens the matching HTML. It ships as a separate [download](https://github.com/Soobean/flowmap/releases/download/v1.0.1/Flowmap-Herdr-1.0.1.zip). All map features work without it.
 
 ## Privacy and maintenance
 
 The renderer and viewer work locally. Your coding agent's own data settings still apply when it reads source material. Omit secrets and private identifiers. **Review both revisions before sharing HTML.** A comparison can embed the complete preceding graph, including notes about removed resources.
 
 To update, move any customized skill directory outside the project, run the new installer and reconcile your changes. To uninstall, remove only the installed skill directories and any marked `flowmap:begin` / `flowmap:end` blocks. Keep the generated maps as long as you need them.
+
+## License
+
+Copyright (c) 2026 Soobean. Flowmap and the optional Herdr extension are available under the [MIT License](LICENSE). Keep the copyright and permission notices when redistributing copies or substantial portions of the software.
